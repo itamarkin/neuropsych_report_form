@@ -58,7 +58,7 @@ mark{background:var(--hint);color:var(--tx);border-radius:3px;padding:0 2px}.rmb
 <body>
 <header>
 <h1>דוח אבחון נוירופסיכולוגי שיקומי</h1><span id="ver" style="font-size:12px;color:var(--mu)">גרסה 28.12.2026</span>
-<span id="st"></span>
+<span id="st"></span><span id="sv" role="status" style="font-size:12px;color:var(--mu)"></span>
 <select id="sbs" title="קפיצה לפרק"></select><select id="rp"></select><button class="g" id="nw">חדש</button><button class="g" id="dp">שכפל</button><button class="g" id="nx">◄ שדה ריק הבא</button><button class="g" id="wx">⬇ ייצוא ל-Word</button><button id="cp">העתק דוח</button>
 <button class="g" id="pr">הדפס</button>
 <button class="g" id="rs">איפוס</button>
@@ -120,7 +120,7 @@ const LS=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.s
 let CUR=LS('npr_cur')||'1',IDS=[];try{IDS=JSON.parse(LS('npr_ids')||'[]')}catch(e){}if(!IDS.includes(CUR))IDS.push(CUR);
 try{const r=JSON.parse(LS('npr_'+CUR)||(CUR==='1'?LS('npr'):null)||'{}');D=r.D||{};A=r.A||[];V=r.V||{};E=r.E||{}}catch(e){}
 if(D.nm&&!D.fn){const p=D.nm.trim().split(/\s+/);D.fn=p[0];D.ln=p.slice(1).join(' ')}if(D.op)D.op=D.op.replace('[יליד/ת הארץ / ארץ לידה] בתאריך [..]','[מקום לידה] בתאריך [תאריך לידה]');if(!D.srcl&&D.src)D.srcl=D.src.split('|').filter(Boolean);
-function save(){LS('npr_'+CUR,JSON.stringify({D,A,V,E}));LS('npr_ids',JSON.stringify(IDS));LS('npr_cur',CUR)}
+function save(){const k='npr_'+CUR,p=JSON.stringify({D,A,V,E}),ids=JSON.stringify(IDS);try{LS(k,p);LS('npr_ids',ids);LS('npr_cur',CUR);const ok=LS(k)===p&&LS('npr_ids')===ids&&LS('npr_cur')===CUR;const el=document.getElementById('sv');if(el){el.textContent=ok?'נשמר מקומית':'השמירה נכשלה — יש לייצא גיבוי';el.style.color=ok?'var(--ok)':'#c33'}return ok}catch(e){const el=document.getElementById('sv');if(el){el.textContent='השמירה נכשלה — יש לייצא גיבוי';el.style.color='#c33'}return false}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PH=/\[[^\]]*\]/g;
 const fl1=k=>{if(k==='src'){const a=(D.src||'').split('|').filter(Boolean);return a.length?'(על סמך: '+a.join(', ')+')':''}if(LST[k])return LST[k].out(D[k+'_r']||[]);if(E[k]!==undefined)return E[k].trim();let i=0;const rp=(m,x)=>{const j=i++,a=AUTO(k,m,x),v=((V[k]||[])[j]||'').trim();return v==='␡'?'':v||(a?(m.slice(1,-1).trim()===IQL?a:m+' ['+a+']'):m)};
@@ -312,7 +312,7 @@ function REF(){return[D.rn,D.rr,D.ins].map(x=>(x||'').trim()).filter(Boolean).jo
 function FN(){return(D.fn||'').trim()}
 function FULL(){return(FN()+' '+(D.ln||'').trim()).trim()}
 function fmtDob(){const p=(D.dob||'').split('-');return p.length===3?`${+p[2]}.${+p[1]}.${p[0]}`:''}
-function age(){if(!D.dob)return'';const b=new Date(D.dob),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a>0&&a<120?String(a):''}
+function age(){if(!D.dob)return'';const p=D.dob.split('-').map(Number);if(p.length!==3||!p.every(Number.isInteger))return'';const [y,m,d]=p,b=new Date(y,m-1,d),n=new Date();if(b.getFullYear()!==y||b.getMonth()!==m-1||b.getDate()!==d)return'';let a=n.getFullYear()-y;if(new Date(n.getFullYear(),m-1,d)>new Date(n.getFullYear(),n.getMonth(),n.getDate()))a--;return a>0&&a<120?String(a):''}
 function gd(o){if(!D.sx)return o;const f=D.sx==='f';return o.replace(/נשוי\/אה/g,f?'נשואה':'נשוי').replace(/בן\/בת/g,f?'בת':'בן').replace(/([\u05D0-\u05EA]+)\/(תה|ת|ה)(?![\u05D0-\u05EA])/g,(_,x,y)=>{const fn=w=>w.replace(/ן$/,'נ').replace(/ך$/,'כ').replace(/ם$/,'מ').replace(/ף$/,'פ').replace(/ץ$/,'צ');return !f?x:y==='תה'?x.replace(/ה$/,'')+'תה':y==='ה'?(x.endsWith('ו')?x.slice(0,-1)+'ה':fn(x)+'ה'):fn(x)+'ת'})}
 const lrm=s=>s.replace(/(^|[\s=(,;:\[])([-\u2212]\d+(?:\.\d+)?)(?![\d\-])/g,(m,a,b)=>a+'\u200E'+b+'\u200E');
 function post(o){const nm=FN(),a=age(),dd=fmtDob(),rf=REF();if(rf)o=o.split('[שם ותפקיד הגורם המפנה, המוסד]').join(rf);if(dd)o=o.split('[תאריך לידה]').join(dd);if(nm)o=o.split('[שם המאובחן/ת]').join(nm).split('[שם]').join(nm);if(a)o=o.split('[גיל]').join(a);return gd(o)}
