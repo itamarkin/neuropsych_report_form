@@ -252,7 +252,7 @@ function parsePaste(txt){LK=[];DUP.clear();if(/מעולה ביותר/.test(txt)&
   else if(/^מבחן ווכסלר/.test(met)&&IQ[sub])put(IQ[sub],o);else put(met,o)});return M}
 function lt(sg){const r=/([^,;:=]*)=\s*$/.exec(sg);if(!r)return'';const n=r[1];return /צ["״]?ש/.test(n)?'s':/צ[\"״]?ת/.test(n)?'z':/(^|\s)T(\s|$)/.test(n)?'t':/FSIQ|VIQ|PIQ|אינדקס/.test(n)?'m':''}
 function autofill(chk){USED.clear();const M=parsePaste(D.ap2||'');let ok=0,miss=0,mm=0;
- const gv=(k,z)=>{k=nz(AL[k]||k);if(DUP.has(k))return undefined;const o=M[k],val=o?(z?o.z:o.v):undefined;if(val!==undefined&&val!=='')USED.add(o._line);return val};
+ const gv=(k,z)=>{k=nz(AL[k]||k);if(DUP.has(k))return undefined;const o=M[k],val=o?(z?o.z:o.v):undefined;if(val!==undefined&&val!=='')USED.add(o._line+':'+k);return val};
  D._af=D._af||{};
  S.forEach(s=>s.f.forEach(f=>{const id=f[0];if(typeof f[3]!=='string'||id==='ap2'||E[id]!==undefined)return;const t=D[id]||'';let i=0;
   t.replace(PH,(m,x)=>{const n=i++,r=/([^,;:=]*)=\s*$/.exec(t.slice(Math.max(0,x-70),x));let v;
@@ -292,7 +292,7 @@ function apr(so){const el=document.getElementById('aprp');if(!el)return;const vi
  autofill(true);parsePaste(D.ap2||'');const by={};LK.forEach(([i,k])=>(by[i]=by[i]||[]).push(k));
  let ok=0,wn=0,no=0,ns=0;const IC={ok:'✓',pa:'◐',wn:'⚠',ns:'○',no:'✗',hd:''};
  const st=vis.map((r,i)=>{const l=r.t;if(/(תחום תפקוד|מעולה ביותר)/.test(l)&&!/\d/.test(l))return{c:'hd',tx:''};
-  const ks=by[i]||[],u=USED.has(i)?ks.length:0,dup=ks.some(k=>DUP.has(k));let c,tx;
+  const ks=by[i]||[],u=ks.filter(k=>USED.has(i+':'+k)).length,dup=ks.some(k=>DUP.has(k));let c,tx;
   if(dup){c='wn';wn++;tx='שם מדד כפול בנספח – נדרשת בדיקה'}
   else if(ks.length){if(u===ks.length){c='ok';ok++;tx='נקלט בדוח'}else if(u){c='pa';ok++;tx=`נקלט חלקית (${u} מתוך ${ks.length})`}else{c='wn';wn++;tx='זוהה, אבל אין לו שדה בדוח'}}
   else if(!/\d/.test(l)){c='ns';ns++;const cc=l.split('\t');tx=!/מעולה ביותר/.test(D.ap2||'')&&cc.length>=4&&!EMP(cc[2])?'רמה מילולית בלי מספר':'ללא ציון'}else{c='no';no++;tx='לא זוהה - אפשר לתקן בשורה'}
