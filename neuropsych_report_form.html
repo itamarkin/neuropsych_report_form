@@ -199,7 +199,7 @@ function pkeys(t){const c={},ks=[];t.replace(PH,(m,x)=>{const l=m.slice(1,-1).tr
 function remap(ot,ov,nt){const o={};pkeys(ot).forEach((k,i)=>{const v=ov[i];if(v!==undefined&&v!==''){const p=k.split('|');o[(OLDK[p[0]]||p[0])+'|'+p[1]]=v}});const nv=[];pkeys(nt).forEach((k,i)=>{if(o[k]!==undefined)nv[i]=o[k]});return nv}
 function UPG(){D._te=D._te||{};D._bk=D._bk||{};S.forEach(s=>s.f.forEach(f=>{const id=f[0];if(typeof f[3]!=='string'||!f[3]||id==='ap2'||D._te[id]||D[id]===undefined||D[id]===f[3])return;D._bk[id]=D[id];V[id]=remap(D[id],V[id]||[],f[3]);D[id]=f[3]}))}
 function plabel(id,i){let n=0,l=null;(D[id]||'').replace(PH,m=>{if(n++===i)l=m.slice(1,-1).trim();return m});return l}
-function SHP(id,i,val){const l=plabel(id,i);if(!SHARE.includes(l))return;S.forEach(s=>s.f.forEach(f=>{const k=f[0];if(k===id||typeof f[3]!=='string')return;let n=0;(D[k]||'').replace(PH,m=>{const j=n++;if(m.slice(1,-1).trim()===l)(V[k]=V[k]||[])[j]=val;return m})}));rd(id)}
+function SHP(id,i,val){const l=plabel(id,i);if(!SHARE.includes(l))return;S.forEach(s=>s.f.forEach(f=>{const k=f[0];if(k===id||typeof f[3]!=='string')return;let n=0;(D[k]||'').replace(PH,m=>{const j=n++;if(m.slice(1,-1).trim()===l){(V[k]=V[k]||[])[j]=val;if(D._af)delete D._af[k+':'+j]}return m})}));rd(id)}
 function ACC(id){let n=0;const t=D[id]||'';t.replace(PH,(m,x)=>{const j=n++,a=AUTO(id,m,x);if(a&&!((V[id]||[])[j]||'').trim())(V[id]=V[id]||[])[j]=a;return m});draw(id);upd()}
 function acv(){document.querySelectorAll('[data-ac]').forEach(b=>{const f=document.getElementById('f_'+b.dataset.ac);b.style.display=f&&f.querySelector('.sug:not([data-sg=""])')?'':'none'})}
 const blk=s=>s.replace(/⟦/g,'<span class="ob" title="מופיע בדוח רק אם מולא">').replace(/⟧/g,'</span>');
@@ -228,18 +228,18 @@ function view(id,ed){const t=document.getElementById(id),f=document.getElementBy
 const cn=s=>{s=s.replace(/\([^)]*\)/g,'').replace(/\[[^\]]*\]/g,'');return s.slice(s.lastIndexOf('(')+1)};
 const nz=k=>k.replace(/[וי]/g,'');
 function nk(s){s=String(s);const tm=/(?:tmt|trail\s*making(?:\s*test)?|מבחן\s*שבילים)[\s:\-]*(?:part\b|חלק)?[\s:\-]*([AB])(?![A-Za-z])/i.exec(s);if(tm)return tm[1].toLowerCase();s=String(s).replace(/\[[^\]]*\]|\([^)]*\)/g,'');const i=s.lastIndexOf(':');if(i>=0)s=s.slice(i+1);return s.toLowerCase().replace(/צ["״]?[שת]/g,'').replace(/\s+t\s*$/,'').replace(/[^a-z0-9\u05D0-\u05EA]/g,'').replace(/^(ravlt|tmt|wcst|cptiii|waisiii|briefa|dass21)/,'')}
-let LK=[],CURL=0;const USED=new Set();
+let LK=[],CURL=0;const USED=new Set(),DUP=new Set();
 const AL={'סימןמספרהעתקה':'סימןמספרקידודהעתקה','מדדפרודוקטיביות':'מדדפרודקטיביות','קטגוריות':'numberofcategoriescompleted','צעדיםלקטגוריהראשונה':'numberoftrialstilltheendof1stcategory'};
 const IQ={'כללי':'fsiq','מילולי':'viq','ביצועי':'piq'};
 const NUM=/^([<>]?-?\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?)(?:\s*,.*)?$/;
 const PK={'אהמ':'אינדקסהבנהמילולית','אאת':'אינדקסארגוןתפיסתי','אזע':'אינדקסזיכרוןעובד','אמע':'אינדקסמהירותעיבוד','waisכללי':'fsiq','waisמילולי':'viq','waisביצועי':'piq','סדרותאותמס':'סדרותאותיותמספרים','סימןמסקידוד':'סימןמספרקידוד','זיכרוןמידי':'זיכרוןמיידי'};
-function parseGrid(txt){const M={},put=(k,v)=>{k=nk(k);k=nz(PK[k]||k);if(k)LK.push([CURL,k]);if(k&&!(k in M))M[k]={v,z:v}};
+function parseGrid(txt){const M={},put=(k,v)=>{k=nk(k);k=nz(PK[k]||k);if(k){LK.push([CURL,k]);if(k in M)DUP.add(k);else M[k]={v,z:v,_line:CURL}}};
  txt.split('\n').forEach((l,li)=>{CURL=li;const c=l.split('\t').map(x=>x.replace(/\u00a0/g,' ').trim()).filter(Boolean);if(c.length<2)return;
   if(/RAVLT/.test(c[0])&&/\d+,\d+/.test(c[0]))(c[0].match(/\d+/g)||[]).slice(-9).forEach((v,i)=>put('rawT'+(i+1),v));
   if(/קטגוריות שהושלמו/.test(l)){const a=/קטגוריות שהושלמו\s*=\s*(\d+)/.exec(l),b=/(\d+)\s*מהלכים/.exec(l);if(a)put('numberofcategoriescompleted',a[1]);if(b)put('numberoftrialstilltheendof1stcategory',b[1]);return}
   const i=c.findIndex((x,j)=>j>0&&NUM.test(x));if(i<1||NUM.test(c[i-1]))return;const v=NUM.exec(c[i])[1],tm=/\((T\d+)\)/.exec(c[i-1]);put(tm?tm[1]:c[i-1],v)});return M}
-function parsePaste(txt){LK=[];if(/מעולה ביותר/.test(txt)&&/נמוך ביותר/.test(txt))return parseGrid(txt);const M={};let sub='';
- const put=(k,o)=>{k=nz(PK[nk(k)]||nk(k));if(k)LK.push([CURL,k]);if(k&&!(k in M))M[k]=o},zf=x=>/-$/.test(x)?'-'+x.slice(0,-1):x;
+function parsePaste(txt){LK=[];DUP.clear();if(/מעולה ביותר/.test(txt)&&/נמוך ביותר/.test(txt))return parseGrid(txt);const M={};let sub='';
+ const put=(k,o)=>{k=nz(PK[nk(k)]||nk(k));if(k){LK.push([CURL,k]);if(k in M)DUP.add(k);else M[k]={...o,_line:CURL}}},zf=x=>/-$/.test(x)?'-'+x.slice(0,-1):x;
  txt.split('\n').forEach((l,li)=>{CURL=li;const c=l.split('\t').map(x=>x.trim());if(c.length<2)return;
   if(c.length>=4&&c[1])sub=c[1];
   if(/ציוני גלם/.test(l)){l.replace(/(T\d+)\s*=\s*(\d+)/g,(m,a,b)=>{put('raw'+a,{v:b});return m});return}
@@ -252,14 +252,22 @@ function parsePaste(txt){LK=[];if(/מעולה ביותר/.test(txt)&&/נמוך �
   else if(/^מבחן ווכסלר/.test(met)&&IQ[sub])put(IQ[sub],o);else put(met,o)});return M}
 function lt(sg){const r=/([^,;:=]*)=\s*$/.exec(sg);if(!r)return'';const n=r[1];return /צ["״]?ש/.test(n)?'s':/צ[\"״]?ת/.test(n)?'z':/(^|\s)T(\s|$)/.test(n)?'t':/FSIQ|VIQ|PIQ|אינדקס/.test(n)?'m':''}
 function autofill(chk){USED.clear();const M=parsePaste(D.ap2||'');let ok=0,miss=0,mm=0;
- const gv=(k,z)=>{k=nz(AL[k]||k);let o=M[k];if(!o&&k.length>=4){const c=Object.keys(M).filter(w=>w.length>=4&&(w.includes(k)||k.includes(w)));if(c.length===1){o=M[c[0]];k=c[0]}}const val=o?(z?o.z:o.v):undefined;if(val!==undefined&&val!=='')USED.add(k);return val};
+ const gv=(k,z)=>{k=nz(AL[k]||k);if(DUP.has(k))return undefined;const o=M[k],val=o?(z?o.z:o.v):undefined;if(val!==undefined&&val!=='')USED.add(o._line);return val};
+ D._af=D._af||{};
  S.forEach(s=>s.f.forEach(f=>{const id=f[0];if(typeof f[3]!=='string'||id==='ap2'||E[id]!==undefined)return;const t=D[id]||'';let i=0;
   t.replace(PH,(m,x)=>{const n=i++,r=/([^,;:=]*)=\s*$/.exec(t.slice(Math.max(0,x-70),x));let v;
    if(r)v=gv(nk(cn(r[1])),/צ["״]?ת/.test(r[1]));
    else{const p=/(T\d+)\s*\(\s*$/.exec(t.slice(Math.max(0,x-20),x));if(!p||!/^\/\d+/.test(t.slice(x+m.length)))return m;v=gv('raw'+nk(p[1]))??gv(nk(p[1]))}
-   if(v===undefined||v===''){miss++;return m}
-   if(chk){const c=((V[id]||[])[n]||'').trim();if(c&&c!==String(v).trim())mm++;return m}
-   (V[id]=V[id]||[])[n]=v;ok++;return m})}));
+   const token=id+':'+n,cur=((V[id]||[])[n]||'').trim(),prev=D._af[token];
+   if(v===undefined||v===''){
+    miss++;
+    if(!chk&&prev&&cur===String(prev.value)){(V[id]=V[id]||[])[n]='';delete D._af[token]}
+    return m
+   }
+   const expected=String(v).trim();
+   if(chk){if(cur!==expected)mm++;return m}
+   if(cur&&!(prev&&cur===String(prev.value)))return m;
+   (V[id]=V[id]||[])[n]=expected;D._af[token]={value:expected};ok++;return m})}));
  if(chk)return mm;save();rd();render();return [ok,miss]}
 const EMP=x=>{x=(x||'').replace(/\u00a0/g,' ').trim();return x===''||/^[-–—_.?]+$/.test(x)||/^(לא (הועבר|בוצע|נבדק|רלוונטי|הושלם)|אין נתונים|N\/?A)\.?$/i.test(x)};
 const NAMED=/WAIS-?III|CPT-?(III)?|DASS-?21|BRIEF-?A|Bender-?II|5\s?Points?|MMPI-?2|PCL-?5|N-Back|RAVLT\s*T\d|\(?T\d+(-T?\d+)?\)?|\d(st|nd|rd|th)\b/gi;
@@ -284,8 +292,9 @@ function apr(so){const el=document.getElementById('aprp');if(!el)return;const vi
  autofill(true);parsePaste(D.ap2||'');const by={};LK.forEach(([i,k])=>(by[i]=by[i]||[]).push(k));
  let ok=0,wn=0,no=0,ns=0;const IC={ok:'✓',pa:'◐',wn:'⚠',ns:'○',no:'✗',hd:''};
  const st=vis.map((r,i)=>{const l=r.t;if(/(תחום תפקוד|מעולה ביותר)/.test(l)&&!/\d/.test(l))return{c:'hd',tx:''};
-  const ks=by[i]||[],u=ks.filter(k=>USED.has(k)).length;let c,tx;
-  if(ks.length){if(u===ks.length){c='ok';ok++;tx='נקלט בדוח'}else if(u){c='pa';ok++;tx=`נקלט חלקית (${u} מתוך ${ks.length})`}else{c='wn';wn++;tx='זוהה, אבל אין לו שדה בדוח'}}
+  const ks=by[i]||[],u=USED.has(i)?ks.length:0,dup=ks.some(k=>DUP.has(k));let c,tx;
+  if(dup){c='wn';wn++;tx='שם מדד כפול בנספח – נדרשת בדיקה'}
+  else if(ks.length){if(u===ks.length){c='ok';ok++;tx='נקלט בדוח'}else if(u){c='pa';ok++;tx=`נקלט חלקית (${u} מתוך ${ks.length})`}else{c='wn';wn++;tx='זוהה, אבל אין לו שדה בדוח'}}
   else if(!/\d/.test(l)){c='ns';ns++;const cc=l.split('\t');tx=!/מעולה ביותר/.test(D.ap2||'')&&cc.length>=4&&!EMP(cc[2])?'רמה מילולית בלי מספר':'ללא ציון'}else{c='no';no++;tx='לא זוהה - אפשר לתקן בשורה'}
   return{c,tx}});
  const sm=`טבלה: ${nr(vis.length)} · ✓ ${ok} נקלטו · ⚠ ${wn} בלי שדה בדוח · ✗ ${no} לא זוהו · ○ ${ns} בלי ציון מספרי`;
@@ -343,10 +352,10 @@ function render(){
  document.querySelectorAll('main>details[data-si]').forEach(d=>{const sc=S[+d.dataset.si];if(sc.o)return;const n=+d.dataset.si===0?sc.f.filter(f=>!(D[f[0]]||'').trim()).length:sc.f.reduce((a,f)=>a+((fl(f[0]).match(PH)||[]).length)+(LST[f[0]]&&f[0]!=='docs'&&!fl(f[0]).trim()?1:0),0);d.firstElementChild.textContent=sc.t+(n?` · נותרו ${n}`:' ✓')});
  acv();{const pv=document.getElementById('srcpv');if(pv){const l=post(fl('src'));pv.textContent=l?'בדוח תופיע השורה: '+l:'לא סומן מקור, ולכן לא תופיע שורת "על סמך" בדוח.'}}
  const left=(o.match(/\[[^\]]*\]/g)||[]).length,i0=o.indexOf('────────'),e=[o.indexOf('\nנספחים נוספים'),o.indexOf('\nנספח: ריכוז')].filter(x=>x>0),bd=o.slice(i0,e.length?Math.min(...e):o.length),pg=((bd.match(/\S+/g)||[]).length/320).toFixed(1),w=['תקין','לקוי','היכולות שמורות','מבחן שבילים'].filter(x=>bd.includes(x));
- const ws=[],ag=age(),mt=/ב[ןת] (\d{1,3})\b/.exec(o);if(!D.sx&&/[\u05D0-\u05EA]\/(תה|ת|ה)(?![\u05D0-\u05EA])|בן\/בת/.test(o))ws.push('לא נבחר מגדר');if(!D.d)ws.push('חסר תאריך דוח');if(ag&&mt&&mt[1]!==ag)ws.push(`הגיל בטקסט (${mt[1]}) שונה מהמחושב (${ag})`);const mm=autofill(true);if(mm)ws.push(`${mm} ציונים בטקסט שונים מהנספח`);
+ const ws=[],ag=age(),mt=/ב[ןת] (\d{1,3})\b/.exec(o);if(!D.sx&&/[\u05D0-\u05EA]\/(תה|ת|ה)(?![\u05D0-\u05EA])|בן\/בת/.test(o))ws.push('לא נבחר מגדר');if(!D.d)ws.push('חסר תאריך דוח');if(ag&&mt&&mt[1]!==ag)ws.push(`הגיל בטקסט (${mt[1]}) שונה מהמחושב (${ag})`);const mm=autofill(true);if(mm)ws.push(`${mm} ציונים חסרים או שונים בין גוף הדוח לנספח`);
  document.getElementById('st').textContent=(ws.length?'⚠ '+ws.join(' · ')+' | ':'')+(left?`נותרו ${left} שדות [ ]`:'כל השדות מולאו ✓')+` · ≈${pg} עמ׳ (עד 10)`+(w.length?` · ⚠ מונחים אסורים: ${w.join(', ')}`:'');sbr();
 }
-m.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('ac')){ACE(t);return}if(t.tagName==='TEXTAREA'&&!t.className&&document.getElementById('f_'+t.id)){(D._te=D._te||{})[t.id]=1}if(t.dataset.f){let val=t.value;if(t.tagName==='SELECT'){const x=t.nextElementSibling,o=x&&x.dataset.o;if(val==='__o'){x.style.display='inline-block';x.value=o&&o!=='1'?o:'';val=x.value;x.focus()}else if(o)x.style.display='none'}(V[t.dataset.f]=V[t.dataset.f]||[])[+t.dataset.i]=val;SHP(t.dataset.f,+t.dataset.i,val);sz(t);if(t.dataset.ty){const c=t.nextElementSibling;if(c&&c.classList.contains('lvc'))c.textContent=lvl(t.value,t.dataset.ty)}document.querySelectorAll('.sug[data-id="'+t.dataset.f+'"]').forEach(e=>{const a=AUTO(t.dataset.f,e.dataset.m,e.dataset.x===undefined||e.dataset.x==='undefined'?undefined:+e.dataset.x);e.dataset.sg=a;e.textContent=a?'['+gd(a)+'] ← לחצו להכנסה':'';e.style.display=a?'':'none'});document.querySelectorAll('textarea[data-aq][data-f="'+t.dataset.f+'"]').forEach(e=>{if(e===t)return;if(!((V[e.dataset.f]||[])[+e.dataset.i]||'')){const a=AUTO(e.dataset.f,e.dataset.m,+e.dataset.x);e.value=a?gd(a):'';sz(e)}})}if(t.classList&&t.classList.contains('ft')){E[t.id.slice(2)]=t.value;sz(t)}if(t.dataset.lw){LW(t);return}CKU(t);upd();if(['fn','ln','dob','sx','rn','rr','ins'].includes(t.id))rd()});m.addEventListener('change',e=>{if(e.target.dataset.lw){LW(e.target);return}CKU(e.target);upd()});
+m.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('ac')){ACE(t);return}if(t.tagName==='TEXTAREA'&&!t.className&&document.getElementById('f_'+t.id)){(D._te=D._te||{})[t.id]=1}if(t.dataset.f){let val=t.value;if(D._af)delete D._af[t.dataset.f+':'+t.dataset.i];if(t.tagName==='SELECT'){const x=t.nextElementSibling,o=x&&x.dataset.o;if(val==='__o'){x.style.display='inline-block';x.value=o&&o!=='1'?o:'';val=x.value;x.focus()}else if(o)x.style.display='none'}(V[t.dataset.f]=V[t.dataset.f]||[])[+t.dataset.i]=val;SHP(t.dataset.f,+t.dataset.i,val);sz(t);if(t.dataset.ty){const c=t.nextElementSibling;if(c&&c.classList.contains('lvc'))c.textContent=lvl(t.value,t.dataset.ty)}document.querySelectorAll('.sug[data-id="'+t.dataset.f+'"]').forEach(e=>{const a=AUTO(t.dataset.f,e.dataset.m,e.dataset.x===undefined||e.dataset.x==='undefined'?undefined:+e.dataset.x);e.dataset.sg=a;e.textContent=a?'['+gd(a)+'] ← לחצו להכנסה':'';e.style.display=a?'':'none'});document.querySelectorAll('textarea[data-aq][data-f="'+t.dataset.f+'"]').forEach(e=>{if(e===t)return;if(!((V[e.dataset.f]||[])[+e.dataset.i]||'')){const a=AUTO(e.dataset.f,e.dataset.m,+e.dataset.x);e.value=a?gd(a):'';sz(e)}})}if(t.classList&&t.classList.contains('ft')){E[t.id.slice(2)]=t.value;sz(t)}if(t.dataset.lw){LW(t);return}CKU(t);upd();if(['fn','ln','dob','sx','rn','rr','ins'].includes(t.id))rd()});m.addEventListener('change',e=>{if(e.target.dataset.lw){LW(e.target);return}CKU(e.target);upd()});
 m.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.h)document.getElementById('h_'+b.dataset.h).style.display=document.getElementById('h_'+b.dataset.h).style.display==='block'?'none':'block';
